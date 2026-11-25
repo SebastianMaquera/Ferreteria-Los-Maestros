@@ -72,7 +72,14 @@ git push
 | **13/10/2026** | Jonathan Ulloa | Instalación de React Router, mapa de rutas en App.jsx y vista Home. |
 | **13/10/2026** | Sebastián Maquera | Desarrollo de DetalleProductoPage con useParams. |
 | **13/10/2026** | Camilo Alarcón | Desarrollo de LoginPage con validación en React y actualización de bitácora en README. |
+| **24/11/2026** | Sebastián Maquera | Se añade link del BACKEND en README.md |
 
 ### Registro de Contingencias
 - Integrantes del equipo: Jonathan Ulloa, Sebastián Maquera y Camilo Alarcón.
 - Conflictos de merge resueltos exitosamente en App.jsx y TarjetaProducto.jsx.
+
+## Repositorios
+
+- Frontend: https://github.com/SebastianMaquera/Ferreteria-Los-Maestros.git
+- Backend: https://github.com/SebastianMaquera/Ferreteria-Los-Maestros-BACKEND.git
+
