@@ -39,11 +39,11 @@ function App() {
                 <Route path="/blogs" element={<BlogsPage />} />
               </Route>
 
-              {/* Rutas Privadas del Panel Administrador */}
+              {/* Rutas Privadas del Panel Administrador (roles en MAYÚSCULA: vienen del JWT) */}
               <Route
                 path="/admin"
                 element={
-                  <ProtectedRoute rolesPermitidos={['admin', 'vendedor']}>
+                  <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
                     <AdminDashboardPage />
                   </ProtectedRoute>
                 }
@@ -51,7 +51,7 @@ function App() {
               <Route
                 path="/admin/productos"
                 element={
-                  <ProtectedRoute rolesPermitidos={['admin', 'vendedor']}>
+                  <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
                     <AdminProductosPage />
                   </ProtectedRoute>
                 }
@@ -59,7 +59,7 @@ function App() {
               <Route
                 path="/admin/usuarios"
                 element={
-                  <ProtectedRoute rolesPermitidos={['admin']}>
+                  <ProtectedRoute rolesPermitidos={['ADMIN']}>
                     <AdminUsuariosPage />
                   </ProtectedRoute>
                 }

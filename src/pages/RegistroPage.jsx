@@ -6,7 +6,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { FormFieldGroup } from '../components/molecules/FormFieldGroup';
 import { ButtonSubmit } from '../components/atoms/ButtonSubmit';
 import { REGIONES_Y_COMUNAS } from '../data/regiones';
-import { registrarUsuario } from '../services/userService';
+import { registrarUsuarioApi } from '../services/authService';
 import { validarRun, validarCorreoDuoc, validarNombre, validarClave } from '../utils/validaciones';
 
 export function RegistroPage() {
@@ -25,6 +25,7 @@ export function RegistroPage() {
 
     const [error, setError] = useState('');
     const [exito, setExito] = useState(false);
+    const [cargando, setCargando] = useState(false);
 
     // Obtener comunas según la región seleccionada desde regiones.js
     const comunasDisponibles = formData.region
@@ -47,7 +48,7 @@ export function RegistroPage() {
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setExito(false);
@@ -113,17 +114,19 @@ export function RegistroPage() {
             return;
         }
 
-        // 7. Registro mediante el servicio centralizado (userService.js).
-        // El rol lo asigna el servicio: todo registro público es "cliente".
-        const res = registrarUsuario({
+        // 7. Registro mediante la API real.
+        // El rol lo asigna el backend: todo registro público queda como CLIENTE (paso 2).
+        setCargando(true);
+        const res = await registrarUsuarioApi({
             run: formData.run.trim().toUpperCase(),
-            nombre: `${formData.nombre.trim()} ${formData.apellidos.trim()}`,
+            nombre: formData.nombre.trim(),
+            apellido: formData.apellidos.trim(),
             correo: formData.correo.trim().toLowerCase(),
             password: formData.password,
             region: formData.region,
-            comuna: formData.comuna,
-            direccion: formData.direccion.trim()
+            tipoCliente: 'PARTICULAR'
         });
+        setCargando(false);
 
         if (res.exito) {
             setExito(true);
@@ -152,7 +155,6 @@ export function RegistroPage() {
                                     </Alert>
                                 )}
 
-                                {/* noValidate evita los avisos nativos del navegador */}
                                 <Form onSubmit={handleSubmit} noValidate>
                                     <FormFieldGroup
                                         controlId="registro-run"
@@ -268,7 +270,7 @@ export function RegistroPage() {
                                     </Row>
 
                                     <div className="mt-4">
-                                        <ButtonSubmit text="Registrarse" variant="warning" size="lg" />
+                                        <ButtonSubmit text="Registrarse" variant="warning" size="lg" loading={cargando} />
                                     </div>
                                 </Form>
 
