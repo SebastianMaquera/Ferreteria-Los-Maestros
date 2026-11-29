@@ -1,17 +1,18 @@
 // Desarrollado por: Camilo Alarcón (src/context/AuthContext.jsx)
-
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import api from '../services/api';
 import {
     obtenerUsuarioActivo,
     guardarUsuarioActivo,
-    borrarUsuarioActivo
+    borrarUsuarioActivo,
+    iniciarSesionApi
 } from '../services/authService';
-import { autenticarUsuario } from '../services/userService';
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
     const [usuario, setUsuario] = useState(obtenerUsuarioActivo);
+    const [cargando, setCargando] = useState(false);
 
     useEffect(() => {
         if (usuario) {
@@ -21,10 +22,19 @@ export function AuthProvider({ children }) {
         }
     }, [usuario]);
 
-    // Valida las credenciales con el servicio y, si son correctas, abre la sesión.
-    // Devuelve { exito, mensaje?, usuario? } para que la interfaz muestre el resultado.
-    const iniciarSesion = (correo, clave) => {
-        const resultado = autenticarUsuario(correo, clave);
+    useEffect(() => {
+        const token = localStorage.getItem('authToken');
+        if (!token) return;
+        api.get('/api/usuarios/me')
+            .then(({ data }) => setUsuario(data))
+            .catch(() => setUsuario(null));
+    }, []);
+
+    // Devuelve { exito, mensaje?, usuario? } para que la interfaz muestre carga, éxito y error
+    const iniciarSesion = async (correo, password) => {
+        setCargando(true);
+        const resultado = await iniciarSesionApi(correo, password);
+        setCargando(false);
         if (resultado.exito) {
             setUsuario(resultado.usuario);
         }
@@ -35,14 +45,17 @@ export function AuthProvider({ children }) {
         setUsuario(null);
     };
 
+    const rol = usuario?.rol; // ADMIN | VENDEDOR | CLIENTE (viene del backend)
+
     return (
         <AuthContext.Provider
             value={{
                 usuario,
+                cargando,
                 iniciarSesion,
                 logout,
-                esAdmin: usuario?.rol === 'admin',
-                esVendedor: usuario?.rol === 'vendedor' || usuario?.rol === 'admin'
+                esAdmin: rol === 'ADMIN',
+                esVendedor: rol === 'VENDEDOR' || rol === 'ADMIN'
             }}
         >
             {children}
