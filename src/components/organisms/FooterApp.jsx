@@ -1,21 +1,17 @@
-// Desarrollado por: Jonathan Ulloa (src/components/organisms/FooterApp.jsx)
+// Desarrollado por: Jonathan Ulloa
 
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Form, Button, Alert } from 'react-bootstrap';
-import { Link, useLocation } from 'react-router-dom';
 
-export function FooterApp() {
+export function FooterApp(props) {
     const [email, setEmail] = useState('');
     const [mensaje, setMensaje] = useState(null);
-    const location = useLocation();
 
-    // Resetea el mensaje y el input automáticamente al cambiar de página
     useEffect(() => {
         setMensaje(null);
         setEmail('');
-    }, [location.pathname]);
+    }, [props.rutaActual]);
 
-    // Función auxiliar para borrar las alertas automáticamente tras 3.5 segundos
     const mostrarAlertaTemporal = (tipo, texto) => {
         setMensaje({ tipo, texto });
         setTimeout(() => {
@@ -26,22 +22,27 @@ export function FooterApp() {
     const handleSubscribe = (e) => {
         e.preventDefault();
 
-        // Validación de campo vacío
         if (email.trim() === '') {
             mostrarAlertaTemporal('warning', 'Por favor, ingresa tu correo electrónico.');
             return;
         }
 
-        // Validación de formato de correo
         if (!email.includes('@') || !email.includes('.')) {
             mostrarAlertaTemporal('warning', 'Por favor, ingresa un correo electrónico válido.');
             return;
         }
 
-        // Suscripción exitosa
         mostrarAlertaTemporal('success', `¡Gracias por suscribirte! Enviaremos nuestras ofertas a: ${email}`);
         setEmail('');
     };
+
+    const enlaces = [
+        { texto: 'Inicio', ruta: '/' },
+        { texto: 'Catálogo Oficial', ruta: '/catalogo' },
+        { texto: 'Nosotros', ruta: '/nosotros' },
+        { texto: 'Blogs', ruta: '/blogs' },
+        { texto: 'Contacto', ruta: '/contacto' },
+    ];
 
     return (
         <footer className="bg-dark text-white pt-5 pb-3 mt-auto border-top border-warning border-3">
@@ -49,21 +50,27 @@ export function FooterApp() {
                 <Row className="gy-4">
                     <Col md={4}>
                         <h5 className="fw-bold text-warning mb-3">🛠️ Ferretería Los Maestros</h5>
-                        <p className="small text-gray-300 mb-3">
+                        <p className="small text-secondary mb-3">
                             Soluciones integrales en materiales de construcción, herramientas, gasfitería y pinturas.
                         </p>
-                        <p className="small text-gray-300 mb-1">📍 Av. Francisco de Aguirre 123, La Serena, Chile</p>
-                        <p className="small text-gray-300 mb-0">✉️ contacto@losmaestros.cl</p>
+                        <p className="small text-secondary mb-1">📍 Av. Francisco de Aguirre 123, La Serena, Chile</p>
+                        <p className="small text-secondary mb-0">✉️ contacto@losmaestros.cl</p>
                     </Col>
 
                     <Col md={4} className="text-md-center">
                         <h6 className="fw-bold text-light mb-3">Navegación Rápida</h6>
-                        <ul className="list-unstyled mb-0 small d-flex flex-column gap-2">
-                            <li><Link to="/" className="text-gray-300 text-decoration-none">Inicio</Link></li>
-                            <li><Link to="/catalogo" className="text-gray-300 text-decoration-none">Catálogo Oficial</Link></li>
-                            <li><Link to="/nosotros" className="text-gray-300 text-decoration-none">Nosotros</Link></li>
-                            <li><Link to="/blogs" className="text-gray-300 text-decoration-none">Blogs</Link></li>
-                            <li><Link to="/contacto" className="text-gray-300 text-decoration-none">Contacto</Link></li>
+                        <ul className="list-unstyled mb-0 small d-flex flex-column gap-2 align-items-start align-items-md-center">
+                            {enlaces.map((enlace) => (
+                                <li key={enlace.ruta}>
+                                    <Button
+                                        variant="link"
+                                        className="p-0 text-secondary text-decoration-none small"
+                                        onClick={() => props.onNavegar(enlace.ruta)}
+                                    >
+                                        {enlace.texto}
+                                    </Button>
+                                </li>
+                            ))}
                         </ul>
                     </Col>
 
@@ -90,7 +97,7 @@ export function FooterApp() {
                             </Alert>
                         )}
 
-                        <p className="small text-gray-300 mt-2 text-start text-md-end">
+                        <p className="small text-secondary mt-2 text-start text-md-end">
                             Recibe ofertas exclusivas y novedades en tu correo.
                         </p>
                     </Col>
@@ -100,7 +107,7 @@ export function FooterApp() {
 
                 <Row>
                     <Col className="text-center">
-                        <small className="text-gray-300">
+                        <small className="text-secondary">
                             © 2026 Ferretería Los Maestros - La Serena, Chile. Todos los derechos reservados.
                         </small>
                     </Col>
@@ -109,5 +116,3 @@ export function FooterApp() {
         </footer>
     );
 }
-
-export default FooterApp;

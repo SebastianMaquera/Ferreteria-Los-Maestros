@@ -1,6 +1,7 @@
 // Desarrollado por: Sebastián Maquera (src/pages/ContactoPage.jsx)
 
 import React, { useState } from 'react';
+import { MainLayout } from '../components/templates/MainLayout';
 import { Container, Row, Col, Card, Form, Alert } from 'react-bootstrap';
 import { FormFieldGroup } from '../components/molecules/FormFieldGroup';
 import { ButtonSubmit } from '../components/atoms/ButtonSubmit';
@@ -57,64 +58,66 @@ export function ContactoPage() {
     };
 
     return (
-        <div className="bg-light pb-5 min-vh-100">
-            <Container className="py-5">
-                <Row className="justify-content-center">
-                    <Col md={8} lg={6}>
-                        <Card className="shadow-sm border-0 overflow-hidden">
-                            <Card.Header className="bg-dark text-white text-center py-3 border-bottom border-warning border-3">
-                                <h4 className="fw-bold text-warning mb-0">✉️ Contáctanos</h4>
-                            </Card.Header>
-                            <Card.Body className="p-4 bg-white">
-                                {error && <Alert variant="danger">{error}</Alert>}
-                                {exito && (
-                                    <Alert variant="warning" className="fw-bold text-dark">
-                                        ¡Mensaje enviado con éxito! Nos pondremos en contacto contigo a la brevedad.
-                                    </Alert>
-                                )}
+        <MainLayout>
+            <div className="bg-light pb-5 min-vh-100">
+                <Container className="py-5">
+                    <Row className="justify-content-center">
+                        <Col md={8} lg={6}>
+                            <Card className="shadow-sm border-0 overflow-hidden">
+                                <Card.Header className="bg-dark text-white text-center py-3 border-bottom border-warning border-3">
+                                    <h4 className="fw-bold text-warning mb-0">✉️ Contáctanos</h4>
+                                </Card.Header>
+                                <Card.Body className="p-4 bg-white">
+                                    {error && <Alert variant="danger">{error}</Alert>}
+                                    {exito && (
+                                        <Alert variant="warning" className="fw-bold text-dark">
+                                            ¡Mensaje enviado con éxito! Nos pondremos en contacto contigo a la brevedad.
+                                        </Alert>
+                                    )}
 
-                                <Form onSubmit={handleSubmit} noValidate>
-                                    <FormFieldGroup
-                                        controlId="contacto-nombre"
-                                        label="Nombre Completo"
-                                        name="nombre"
-                                        placeholder="Tu nombre y apellido"
-                                        value={formData.nombre}
-                                        onChange={handleChange}
-                                    />
+                                    <Form onSubmit={handleSubmit} noValidate>
+                                        <FormFieldGroup
+                                            controlId="contacto-nombre"
+                                            label="Nombre Completo"
+                                            name="nombre"
+                                            placeholder="Tu nombre y apellido"
+                                            value={formData.nombre}
+                                            onChange={handleChange}
+                                        />
 
-                                    <FormFieldGroup
-                                        controlId="contacto-correo"
-                                        label="Correo Electrónico"
-                                        type="email"
-                                        name="correo"
-                                        placeholder="ejemplo@duoc.cl"
-                                        value={formData.correo}
-                                        onChange={handleChange}
-                                    />
+                                        <FormFieldGroup
+                                            controlId="contacto-correo"
+                                            label="Correo Electrónico"
+                                            type="email"
+                                            name="correo"
+                                            placeholder="ejemplo@duoc.cl"
+                                            value={formData.correo}
+                                            onChange={handleChange}
+                                        />
 
-                                    <FormFieldGroup
-                                        controlId="contacto-mensaje"
-                                        label="Comentario o Mensaje"
-                                        as="textarea"
-                                        rows={4}
-                                        name="mensaje"
-                                        placeholder="Escribe tu consulta aquí..."
-                                        value={formData.mensaje}
-                                        onChange={handleChange}
-                                        helpText={`Máximo 500 caracteres. (${formData.mensaje.length}/500)`}
-                                    />
+                                        <FormFieldGroup
+                                            controlId="contacto-mensaje"
+                                            label="Comentario o Mensaje"
+                                            as="textarea"
+                                            rows={4}
+                                            name="mensaje"
+                                            placeholder="Escribe tu consulta aquí..."
+                                            value={formData.mensaje}
+                                            onChange={handleChange}
+                                            helpText={`Máximo 500 caracteres. (${formData.mensaje.length}/500)`}
+                                        />
 
-                                    <div className="mt-4">
-                                        <ButtonSubmit text="Enviar Mensaje" variant="warning" size="lg" />
-                                    </div>
-                                </Form>
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                </Row>
-            </Container>
-        </div>
+                                        <div className="mt-4">
+                                            <ButtonSubmit text="Enviar Mensaje" variant="warning" size="lg" />
+                                        </div>
+                                    </Form>
+                                </Card.Body>
+                            </Card>
+                        </Col>
+                    </Row>
+                </Container>
+            </div>
+        </MainLayout>
     );
 }
 

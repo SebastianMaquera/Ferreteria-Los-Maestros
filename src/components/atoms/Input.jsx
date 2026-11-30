@@ -3,12 +3,17 @@
 import React from 'react';
 import { Form } from 'react-bootstrap';
 
-// Átomo: campo de formulario. Acepta cualquier prop de Form.Control
-// (name, placeholder, value, onChange, maxLength, as, rows, ...).
-export function Input({ type = 'text', className = '', ...props }) {
-  // Un textarea (as="textarea") no usa el atributo type
-  const tipo = props.as ? undefined : type;
-  return <Form.Control type={tipo} className={`border-secondary ${className}`.trim()} {...props} />;
+export function Input(props) {
+  const tipo = props.as ? undefined : (props.type || 'text');
+  const clases = `border-secondary ${props.className || ''}`.trim();
+
+  return (
+    <Form.Control
+      {...props}
+      type={tipo}
+      className={clases}
+    />
+  );
 }
 
 export default Input;

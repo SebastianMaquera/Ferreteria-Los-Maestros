@@ -3,10 +3,12 @@
 import React from 'react';
 import { Form, Button, InputGroup } from 'react-bootstrap';
 
-export function BuscadorProductos({ valor, onChange, onBuscar }) {
+export function BuscadorProductos(props) {
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (onBuscar) onBuscar();
+    if (props.onBuscar) {
+      props.onBuscar();
+    }
   };
 
   return (
@@ -15,12 +17,15 @@ export function BuscadorProductos({ valor, onChange, onBuscar }) {
         <Form.Control
           type="text"
           placeholder="Buscar productos por nombre, marca o categoría..."
-          value={valor}
-          onChange={onChange}
+          value={props.valor}
+          onChange={props.onChange}
           className="border-secondary"
         />
-        {valor && (
-          <Button variant="outline-secondary" onClick={() => onChange({ target: { value: '' } })}>
+        {props.valor && (
+          <Button
+            variant="outline-secondary"
+            onClick={() => props.onChange({ target: { value: '' } })}
+          >
             ✕
           </Button>
         )}

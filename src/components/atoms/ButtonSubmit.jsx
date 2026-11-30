@@ -3,17 +3,20 @@
 import React from 'react';
 import { Button } from 'react-bootstrap';
 
-// Átomo: botón de envío de formularios con estado de carga
-export function ButtonSubmit({ text, variant = 'primary', size, loading = false, className = '' }) {
+export function ButtonSubmit(props) {
+  const variant = props.variant || 'primary';
+  const className = props.className || '';
+  const loading = Boolean(props.loading);
+
   return (
     <Button
       variant={variant}
-      size={size}
+      size={props.size}
       type="submit"
       className={`w-100 py-2 fw-bold ${className}`.trim()}
       disabled={loading}
     >
-      {loading ? 'Cargando...' : text}
+      {loading ? 'Cargando...' : props.text}
     </Button>
   );
 }

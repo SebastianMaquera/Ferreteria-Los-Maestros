@@ -3,8 +3,8 @@
 import React from 'react';
 import { Badge } from 'react-bootstrap';
 
-export function EtiquetaCategoria({ texto, bg = 'secondary' }) {
-  return <Badge bg={bg}>{texto}</Badge>;
+export function EtiquetaCategoria(props) {
+  return <Badge bg={props.bg || 'secondary'}>{props.texto}</Badge>;
 }
 
 export default EtiquetaCategoria;

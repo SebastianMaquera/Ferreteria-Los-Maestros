@@ -2,18 +2,16 @@
 
 import React, { useState } from 'react';
 import { Modal, Table, Button, Alert } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
 import { useCarrito } from '../../context/CarritoContext';
 import { useAuth } from '../../context/AuthContext';
 import { useProductos } from '../../context/ProductosContext';
 
-export function CarritoModal({ show, handleClose }) {
+export function CarritoModal(props) {
     const { carrito, eliminarDelCarrito, actualizarCantidad, vaciarCarrito } = useCarrito();
     const { usuario } = useAuth();
     const { productos, editarProducto } = useProductos();
     const [mensaje, setMensaje] = useState(null);
-    const [procesando, setProcesando] = useState(false);
-    const navigate = useNavigate();
+    const [compraExitosa, setCompraExitosa] = useState(false);
 
     const listaItems = carrito;
 
@@ -22,9 +20,17 @@ export function CarritoModal({ show, handleClose }) {
         0
     );
 
+    const handleCerrar = () => {
+        setCompraExitosa(false);
+        setMensaje(null);
+        props.handleClose();
+    };
+
     const handleExplorarCatalogo = () => {
-        handleClose();
-        navigate('/catalogo');
+        handleCerrar();
+        if (props.onNavegar) {
+            props.onNavegar('/catalogo');
+        }
     };
 
     const handleFinalizarCompra = () => {
@@ -34,21 +40,15 @@ export function CarritoModal({ show, handleClose }) {
             return;
         }
 
-        // Exigir inicio de sesión obligatorio
         if (!usuario) {
             setMensaje({
                 tipo: 'warning',
-                texto: '🔒 Debes iniciar sesión para finalizar tu compra. Redirigiendo al inicio de sesión...'
+                texto: '🔒 Debes iniciar sesión o registrarte para finalizar tu compra.',
+                requiereAuth: true
             });
-            setTimeout(() => {
-                setMensaje(null);
-                handleClose();
-                navigate('/login');
-            }, 2200);
             return;
         }
 
-        // Verificar contra el stock REAL actual antes de descontar
         const sinStock = listaItems.find((item) => {
             const prod = productos.find((p) => String(p.id) === String(item.id));
             return !prod || (item.cantidad || 1) > (prod.stock || 0);
@@ -62,39 +62,66 @@ export function CarritoModal({ show, handleClose }) {
             return;
         }
 
-        // Descontar el stock de cada producto comprado
         listaItems.forEach((item) => {
             const prod = productos.find((p) => String(p.id) === String(item.id));
             editarProducto(item.id, { stock: prod.stock - (item.cantidad || 1) });
         });
 
-        setProcesando(true);
-        setMensaje({
-            tipo: 'success',
-            texto: '🎉 ¡Compra procesada con éxito! Se ha registrado tu orden de pedido.'
-        });
-
-        setTimeout(() => {
-            vaciarCarrito();
-            setProcesando(false);
-            setMensaje(null);
-            handleClose();
-        }, 2200);
+        vaciarCarrito();
+        setMensaje(null);
+        setCompraExitosa(true);
     };
 
     return (
-        <Modal show={show} onHide={handleClose} size="lg" centered>
+        <Modal show={props.show} onHide={handleCerrar} size="lg" centered>
             <Modal.Header closeButton className="bg-primary text-white">
                 <Modal.Title className="h5 fw-bold">🛒 Carrito de Compras</Modal.Title>
             </Modal.Header>
             <Modal.Body className="p-4">
                 {mensaje && (
-                    <Alert variant={mensaje.tipo} className="mb-3 text-center fw-bold py-2 text-dark">
-                        {mensaje.texto}
+                    <Alert variant={mensaje.tipo} className="mb-3 text-center fw-bold py-3 text-dark">
+                        <div className="mb-2">{mensaje.texto}</div>
+                        {mensaje.requiereAuth && (
+                            <div className="d-flex justify-content-center gap-2 mt-2">
+                                <Button
+                                    variant="dark"
+                                    size="sm"
+                                    onClick={() => {
+                                        handleCerrar();
+                                        props.onNavegar?.('/login');
+                                    }}
+                                >
+                                    Iniciar Sesión
+                                </Button>
+                                <Button
+                                    variant="warning"
+                                    size="sm"
+                                    className="fw-bold text-dark"
+                                    onClick={() => {
+                                        handleCerrar();
+                                        props.onNavegar?.('/registro');
+                                    }}
+                                >
+                                    Registrarse
+                                </Button>
+                            </div>
+                        )}
                     </Alert>
                 )}
 
-                {listaItems.length > 0 ? (
+                {compraExitosa ? (
+                    <div className="text-center py-4">
+                        <Alert variant="success" className="mb-4">
+                            <h5 className="fw-bold mb-2">🎉 ¡Compra procesada con éxito!</h5>
+                            <p className="mb-0">
+                                Se ha registrado tu orden de pedido. Gracias por comprar en Ferretería Los Maestros.
+                            </p>
+                        </Alert>
+                        <Button variant="warning" className="fw-bold px-4 text-dark" onClick={handleCerrar}>
+                            Seguir comprando
+                        </Button>
+                    </div>
+                ) : listaItems.length > 0 ? (
                     <>
                         <Table responsive hover className="align-middle mb-4">
                             <thead className="bg-light">
@@ -123,7 +150,7 @@ export function CarritoModal({ show, handleClose }) {
                                                         size="sm"
                                                         className="px-2 py-0 fw-bold"
                                                         onClick={() => actualizarCantidad(item.id, cantidad - 1)}
-                                                        disabled={cantidad <= 1 || procesando}
+                                                        disabled={cantidad <= 1}
                                                     >
                                                         -
                                                     </Button>
@@ -133,7 +160,7 @@ export function CarritoModal({ show, handleClose }) {
                                                         size="sm"
                                                         className="px-2 py-0 fw-bold"
                                                         onClick={() => actualizarCantidad(item.id, cantidad + 1)}
-                                                        disabled={procesando || cantidad >= (productos.find((p) => String(p.id) === String(item.id))?.stock ?? item.stock ?? Infinity)}
+                                                        disabled={cantidad >= (productos.find((p) => String(p.id) === String(item.id))?.stock ?? item.stock ?? Infinity)}
                                                     >
                                                         +
                                                     </Button>
@@ -146,7 +173,6 @@ export function CarritoModal({ show, handleClose }) {
                                                     variant="outline-danger"
                                                     size="sm"
                                                     onClick={() => eliminarDelCarrito(item.id)}
-                                                    disabled={procesando}
                                                 >
                                                     Eliminar
                                                 </Button>
@@ -162,16 +188,15 @@ export function CarritoModal({ show, handleClose }) {
                                 Total: <span className="text-success">${total.toLocaleString('es-CL')}</span>
                             </h4>
                             <div className="d-flex gap-2">
-                                <Button variant="outline-secondary" onClick={handleClose} disabled={procesando}>
+                                <Button variant="outline-secondary" onClick={handleCerrar}>
                                     Seguir Comprando
                                 </Button>
                                 <Button
                                     variant="success"
                                     className="fw-bold px-4"
                                     onClick={handleFinalizarCompra}
-                                    disabled={procesando}
                                 >
-                                    {procesando ? 'Procesando...' : 'Finalizar Compra'}
+                                    Finalizar Compra
                                 </Button>
                             </div>
                         </div>

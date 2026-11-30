@@ -4,8 +4,9 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
-export function ProtectedRoute({ children, rolesPermitidos = [] }) {
+export function ProtectedRoute(props) {
     const { usuario } = useAuth();
+    const rolesPermitidos = props.rolesPermitidos || [];
 
     if (!usuario) {
         return <Navigate to="/login" replace />;
@@ -15,7 +16,7 @@ export function ProtectedRoute({ children, rolesPermitidos = [] }) {
         return <Navigate to="/" replace />;
     }
 
-    return children;
+    return props.children;
 }
 
 export default ProtectedRoute;

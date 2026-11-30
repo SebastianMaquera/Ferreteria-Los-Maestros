@@ -1,19 +1,58 @@
-// Desarrollado por: Jonathan Ulloa (src/components/templates/MainLayout.jsx)
+// Desarrollado por: Jonathan Ulloa
 
-import React from 'react';
-import { Outlet } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { NavbarApp } from '../organisms/NavbarApp';
 import { FooterApp } from '../organisms/FooterApp';
+import { CarritoModal } from '../organisms/CarritoModal';
+import { useAuth } from '../../context/AuthContext';
+import { useCarrito } from '../../context/CarritoContext';
 
-// Plantilla de las páginas públicas: Navbar + contenido de la ruta + Footer
-export function MainLayout() {
+export function MainLayout(props) {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { usuario, logout } = useAuth();
+    const { carrito } = useCarrito();
+    const [showCarrito, setShowCarrito] = useState(false);
+
+    const cantidadCarrito = carrito.reduce(
+        (acc, item) => acc + (item.cantidad || 1),
+        0
+    );
+
+    const handleNavegar = (ruta) => {
+        navigate(ruta);
+    };
+
+    const handleBuscar = (termino) => {
+        navigate(`/buscar/${encodeURIComponent(termino)}`);
+    };
+
     return (
         <div className="d-flex flex-column min-vh-100 bg-light">
-            <NavbarApp />
+            <NavbarApp
+                cantidadCarrito={props.cantidadCarrito ?? cantidadCarrito}
+                usuario={props.usuario ?? usuario}
+                onCerrarSesion={props.onCerrarSesion ?? logout}
+                onNavegar={handleNavegar}
+                onBuscar={handleBuscar}
+                onAbrirCarrito={() => setShowCarrito(true)}
+            />
+
             <main className="flex-grow-1">
-                <Outlet />
+                {props.children}
             </main>
-            <FooterApp />
+
+            <FooterApp
+                onNavegar={handleNavegar}
+                rutaActual={location.pathname}
+            />
+
+            <CarritoModal
+                show={showCarrito}
+                handleClose={() => setShowCarrito(false)}
+                onNavegar={handleNavegar}
+            />
         </div>
     );
 }

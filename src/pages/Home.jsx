@@ -1,6 +1,7 @@
 // Desarrollado por: Jonathan Ulloa (src/pages/Home.jsx)
 
 import React from 'react';
+import { MainLayout } from '../components/templates/MainLayout';
 import { Container, Row, Col, Card, Button, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { TarjetaProducto } from '../components/molecules/TarjetaProducto';
@@ -12,6 +13,7 @@ export function Home() {
     const productosDestacados = productos.filter((p) => p.destacado);
 
     return (
+        <MainLayout>
         <div className="bg-light pb-5">
             {/* Hero Principal Oscuro */}
             <section className="bg-dark text-white py-5 mb-4 border-bottom border-warning border-3 hero-banner-dark">
@@ -173,6 +175,7 @@ export function Home() {
                 </Row>
             </Container>
         </div>
+        </MainLayout>
     );
 }
 

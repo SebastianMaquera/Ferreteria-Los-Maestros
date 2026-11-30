@@ -1,11 +1,10 @@
 // Desarrollado por: Camilo Alarcón (src/App.jsx)
 
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CarritoProvider } from './context/CarritoContext';
 import { ProductosProvider } from './context/ProductosContext';
-import { MainLayout } from './components/templates/MainLayout';
 import { ProtectedRoute } from './components/organisms/ProtectedRoute';
 
 import Home from './pages/Home';
@@ -16,28 +15,31 @@ import RegistroPage from './pages/RegistroPage';
 import ContactoPage from './pages/ContactoPage';
 import NosotrosPage from './pages/NosotrosPage';
 import BlogsPage from './pages/BlogsPage';
+import NoEncontradaPage from './pages/NoEncontradaPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminProductosPage from './pages/AdminProductosPage';
 import AdminUsuariosPage from './pages/AdminUsuariosPage';
+import { PerfilPage } from './pages/PerfilPage';
 
-function App() {
+export default function App() {
   return (
     <AuthProvider>
       <CarritoProvider>
         <ProductosProvider>
-          <Router>
+          <BrowserRouter>
             <Routes>
-              {/* Rutas Públicas: comparten la plantilla MainLayout (Navbar + Footer) */}
-              <Route element={<MainLayout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/catalogo" element={<CatalogoPage />} />
-                <Route path="/producto/:id" element={<DetalleProductoPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/registro" element={<RegistroPage />} />
-                <Route path="/contacto" element={<ContactoPage />} />
-                <Route path="/nosotros" element={<NosotrosPage />} />
-                <Route path="/blogs" element={<BlogsPage />} />
-              </Route>
+              {/* Rutas Públicas */}
+              <Route path="/" element={<Home />} />
+              <Route path="/catalogo" element={<CatalogoPage />} />
+              <Route path="/categoria/:nombre" element={<CatalogoPage />} />
+              <Route path="/buscar/:texto" element={<CatalogoPage />} />
+              <Route path="/producto/:id" element={<DetalleProductoPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/registro" element={<RegistroPage />} />
+              <Route path="/contacto" element={<ContactoPage />} />
+              <Route path="/nosotros" element={<NosotrosPage />} />
+              <Route path="/blogs" element={<BlogsPage />} />
+              <Route path="/perfil" element={<PerfilPage />} />
 
               {/* Rutas Privadas del Panel Administrador (roles en MAYÚSCULA: vienen del JWT) */}
               <Route
@@ -65,14 +67,14 @@ function App() {
                 }
               />
 
-              {/* Cualquier otra dirección vuelve al inicio */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              {/* Ruta 404 */}
+              <Route path="*" element={<NoEncontradaPage />} />
             </Routes>
-          </Router>
+          </BrowserRouter>
         </ProductosProvider>
       </CarritoProvider>
     </AuthProvider>
   );
 }
 
-export default App;
+}

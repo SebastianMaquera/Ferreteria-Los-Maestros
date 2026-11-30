@@ -3,14 +3,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCarrito } from '../../context/CarritoContext';
+import { EtiquetaCategoria } from '../atoms/EtiquetaCategoria';
 
-export const TarjetaProducto = ({ producto }) => {
+export function TarjetaProducto(props) {
+  const producto = props.producto;
   const { carrito, agregarAlCarrito } = useCarrito();
 
-  // Cargar la imagen del producto o la imagen por defecto
   const imagenSrc = producto.imagen || `/img/${producto.id}.jpg`;
 
-  // Stock disponible = stock total - unidades que ya están en el carrito
   const itemEnCarrito = carrito.find((item) => String(item.id) === String(producto.id));
   const cantidadEnCarrito = itemEnCarrito ? (itemEnCarrito.cantidad || 1) : 0;
   const stockDisponible = Math.max(0, (producto.stock || 0) - cantidadEnCarrito);
@@ -24,9 +24,9 @@ export const TarjetaProducto = ({ producto }) => {
   return (
     <div className="card h-100 shadow-sm border-0 position-relative overflow-hidden hover-scale">
       <div className="position-relative bg-white rounded-top d-flex align-items-center justify-content-center p-3 product-card-img-container">
-        <span className="badge bg-dark position-absolute top-0 end-0 m-2 shadow-sm">
-          {producto.categoria}
-        </span>
+        <div className="position-absolute top-0 end-0 m-2 shadow-sm">
+          <EtiquetaCategoria texto={producto.categoria} bg="dark" />
+        </div>
 
         <img
           src={imagenSrc}
@@ -74,6 +74,6 @@ export const TarjetaProducto = ({ producto }) => {
       </div>
     </div>
   );
-};
+}
 
 export default TarjetaProducto;

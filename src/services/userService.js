@@ -36,6 +36,8 @@ const USUARIOS_INICIALES = [
     }
 ];
 
+const limpiarRun = (run) => String(run || '').replace(/[^0-9kK]/g, '').toUpperCase();
+
 export const obtenerUsuarios = () => {
     try {
         const usuarios = localStorage.getItem('usuarios_registrados');
@@ -73,13 +75,24 @@ export const autenticarUsuario = (correo, clave) => {
 export const registrarUsuario = (nuevoUsuario) => {
     const usuarios = obtenerUsuarios();
     const correoLimpio = (nuevoUsuario.correo || '').trim().toLowerCase();
+    const runLimpio = limpiarRun(nuevoUsuario.run);
 
-    const existe = usuarios.find(
+    const existeCorreo = usuarios.find(
         (u) => (u.correo || '').trim().toLowerCase() === correoLimpio
     );
 
-    if (existe) {
+    if (existeCorreo) {
         return { exito: false, mensaje: 'El correo ya se encuentra registrado.' };
+    }
+
+    if (runLimpio) {
+        const existeRun = usuarios.find(
+            (u) => limpiarRun(u.run) === runLimpio
+        );
+
+        if (existeRun) {
+            return { exito: false, mensaje: 'El RUN ya se encuentra registrado.' };
+        }
     }
 
     const claveIngresada = nuevoUsuario.password || nuevoUsuario.contrasena;
@@ -87,6 +100,7 @@ export const registrarUsuario = (nuevoUsuario) => {
     const usuarioConId = {
         ...nuevoUsuario,
         id: Date.now(),
+        run: runLimpio,
         correo: correoLimpio,
         password: claveIngresada,
         contrasena: claveIngresada,

@@ -1,6 +1,7 @@
 // Desarrollado por: Jonathan Ulloa (src/pages/LoginPage.jsx)
 
 import React from 'react';
+import { MainLayout } from '../components/templates/MainLayout';
 import { Container, Row, Col } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/organisms/LoginForm';
@@ -22,15 +23,17 @@ export function LoginPage() {
   };
 
   return (
-    <div className="bg-light pb-5 min-vh-100 d-flex align-items-center">
-      <Container className="py-4">
-        <Row className="justify-content-center">
-          <Col md={8} lg={5}>
-            <LoginForm onLogin={handleLogin} />
-          </Col>
-        </Row>
-      </Container>
-    </div>
+    <MainLayout>
+      <div className="bg-light pb-5 min-vh-100 d-flex align-items-center">
+        <Container className="py-4">
+          <Row className="justify-content-center">
+            <Col md={8} lg={5}>
+              <LoginForm onLogin={handleLogin} />
+            </Col>
+          </Row>
+        </Container>
+      </div>
+    </MainLayout>
   );
 }
 
