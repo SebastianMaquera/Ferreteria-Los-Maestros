@@ -82,3 +82,7 @@ export const eliminarProducto = async (id) => {
     return { exito: false, mensaje: mensajeDeError(error) };
   }
 };
+
+export const restablecerProductos = async () => {
+  return obtenerProductos();
+};
