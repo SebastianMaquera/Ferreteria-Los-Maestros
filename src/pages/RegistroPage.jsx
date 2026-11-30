@@ -7,7 +7,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { FormFieldGroup } from '../components/molecules/FormFieldGroup';
 import { ButtonSubmit } from '../components/atoms/ButtonSubmit';
 import { REGIONES_Y_COMUNAS } from '../data/regiones';
-import { registrarUsuarioApi } from '../services/authService';
+import { registrarUsuario } from '../services/userService';
 import { validarRun, validarCorreoDuoc, validarNombre, validarClave } from '../utils/validaciones';
 
 // Validación real de RUT chileno (Módulo 11)
