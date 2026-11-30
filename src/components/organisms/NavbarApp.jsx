@@ -5,6 +5,7 @@ import { Navbar, Container, Nav, Form, Button, Badge, NavDropdown } from 'react-
 
 export function NavbarApp(props) {
   const [busqueda, setBusqueda] = useState('');
+  const rolUsuario = String(props.usuario?.rol || '').toUpperCase();
 
   const handleBuscar = (e) => {
     e.preventDefault();
@@ -76,7 +77,7 @@ export function NavbarApp(props) {
                 id="nav-dropdown-usuario"
                 align="end"
               >
-                {props.usuario.rol === 'admin' && (
+                {(rolUsuario === 'ADMIN' || rolUsuario === 'VENDEDOR') && (
                   <NavDropdown.Item onClick={() => props.onNavegar('/admin')}>
                     ⚙️ Panel Admin
                   </NavDropdown.Item>
@@ -130,3 +131,5 @@ export function NavbarApp(props) {
     </Navbar>
   );
 }
+
+export default NavbarApp;

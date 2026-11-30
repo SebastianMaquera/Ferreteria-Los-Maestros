@@ -11,12 +11,12 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { iniciarSesion } = useAuth();
 
-  const handleLogin = ({ correo, password }) => {
-    const resultado = iniciarSesion(correo, password);
+  const handleLogin = async ({ correo, password }) => {
+    const resultado = await iniciarSesion(correo, password);
 
     if (resultado.exito) {
-      const rol = resultado.usuario.rol;
-      navigate(rol === 'admin' || rol === 'vendedor' ? '/admin' : '/catalogo');
+      const rol = String(resultado.usuario?.rol || '').toUpperCase();
+      navigate(rol === 'ADMIN' || rol === 'VENDEDOR' ? '/admin' : '/catalogo');
     }
 
     return resultado;
