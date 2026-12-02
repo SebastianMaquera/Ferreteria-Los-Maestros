@@ -1,41 +1,47 @@
 // Desarrollado por: Camilo Alarcón (src/context/AuthContext.jsx)
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import {
-    obtenerUsuarioActivo,
-    guardarUsuarioActivo,
-    borrarUsuarioActivo
-} from '../services/authService';
-import { autenticarUsuario } from '../services/userService';
+import api from '../services/api';
 
 const AuthContext = createContext();
 
+const TOKEN_KEY = 'token';
+const USUARIO_KEY = 'usuarioActivo';
+
 export function AuthProvider({ children }) {
-    const [usuario, setUsuario] = useState(obtenerUsuarioActivo);
+    const [usuario, setUsuario] = useState(() => {
+        const guardado = localStorage.getItem(USUARIO_KEY);
+        return guardado ? JSON.parse(guardado) : null;
+    });
     const [cargando, setCargando] = useState(false);
 
     useEffect(() => {
         if (usuario) {
-            guardarUsuarioActivo(usuario);
+            localStorage.setItem(USUARIO_KEY, JSON.stringify(usuario));
         } else {
-            borrarUsuarioActivo();
+            localStorage.removeItem(USUARIO_KEY);
         }
     }, [usuario]);
 
     const iniciarSesion = async (correo, password) => {
         setCargando(true);
-        const resultado = autenticarUsuario(correo, password);
-        setCargando(false);
-        if (resultado.exito) {
-            setUsuario(resultado.usuario);
+        try {
+            const { data } = await api.post('/api/auth/login', { correo, password });
+            localStorage.setItem(TOKEN_KEY, data.accessToken);
+            setUsuario(data.usuario);
+            return { exito: true, usuario: data.usuario };
+        } catch (error) {
+            return { exito: false, mensaje: 'Credenciales inválidas' };
+        } finally {
+            setCargando(false);
         }
-        return resultado;
     };
 
     const logout = () => {
+        localStorage.removeItem(TOKEN_KEY);
         setUsuario(null);
     };
 
-    const rol = (usuario?.rol || '').toLowerCase();
+    const rol = (usuario?.rol || '').toUpperCase();
 
     return (
         <AuthContext.Provider
@@ -44,8 +50,8 @@ export function AuthProvider({ children }) {
                 cargando,
                 iniciarSesion,
                 logout,
-                esAdmin: rol === 'admin',
-                esVendedor: rol === 'vendedor' || rol === 'admin'
+                esAdmin: rol === 'ADMIN',
+                esVendedor: rol === 'VENDEDOR' || rol === 'ADMIN'
             }}
         >
             {children}

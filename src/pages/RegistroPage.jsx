@@ -7,7 +7,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { FormFieldGroup } from '../components/molecules/FormFieldGroup';
 import { ButtonSubmit } from '../components/atoms/ButtonSubmit';
 import { REGIONES_Y_COMUNAS } from '../data/regiones';
-import { registrarUsuario } from '../services/userService';
+import api, { mensajeDeError } from '../services/api';
 import { validarRun, validarCorreoDuoc, validarNombre, validarClave } from '../utils/validaciones';
 
 // Validación real de RUT chileno (Módulo 11)
@@ -140,22 +140,25 @@ export function RegistroPage() {
             return;
         }
 
-        // 7. Registro mediante el servicio centralizado (userService.js).
-        // El rol lo asigna el servicio: todo registro público es "cliente".
-        const res = registrarUsuario({
-            run: runLimpio,
-            nombre: `${formData.nombre.trim()} ${formData.apellidos.trim()}`,
-            correo: formData.correo.trim().toLowerCase(),
-            password: formData.password,
-            region: formData.region,
-            tipoCliente: 'PARTICULAR'
-        });
-        setCargando(false);
-
-        if (res.exito) {
+        // 7. Registro contra la API real (POST /api/auth/register).
+        // El DTO del backend (RegistroRequest) espera nombre y apellido por separado,
+        // no concatenados, y el rol lo asigna siempre el backend (CLIENTE por defecto).
+        setCargando(true);
+        try {
+            await api.post('/api/auth/register', {
+                run: runLimpio,
+                nombre: formData.nombre.trim(),
+                apellido: formData.apellidos.trim(),
+                correo: formData.correo.trim().toLowerCase(),
+                password: formData.password,
+                region: formData.region,
+                tipoCliente: 'PARTICULAR'
+            });
             setExito(true);
-        } else {
-            setError(res.mensaje);
+        } catch (err) {
+            setError(mensajeDeError(err));
+        } finally {
+            setCargando(false);
         }
     };
 
@@ -301,7 +304,7 @@ export function RegistroPage() {
                                         </Row>
 
                                         <div className="mt-4">
-                                            <ButtonSubmit text="Registrarse" variant="warning" size="lg" />
+                                            <ButtonSubmit text="Registrarse" variant="warning" size="lg" disabled={cargando} />
                                         </div>
                                     </Form>
 
