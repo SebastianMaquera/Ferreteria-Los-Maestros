@@ -51,16 +51,8 @@ documentos oficial ERS V.2
 ```
 https://docs.google.com/document/d/1_uHm3LJRTNMUy34ofkok5mum5eHaF2T0uRNIWdz2qEw/edit?usp=sharing
 ```
-### Guarda los cambios y súbelo a GitHub:
-
-Ejecuta en tu terminal de Ubuntu:
-
-```bash
-git clone <link_del_repositorio>
-git add README.md
-git commit -m "fix: corregir formato de bloque de codigo en arbol de carpetas del README"
-git push
-```
+## API Backend (Swagger)
+- http://3.84.135.228:8080/swagger-ui/index.html
 
 # Bitácora de Trabajo del Equipo
 
