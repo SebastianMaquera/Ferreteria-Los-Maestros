@@ -1,65 +1,146 @@
 // Desarrollado por: Jonathan Ulloa (src/pages/AdminUsuariosPage.jsx)
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Table, Button, Card, Badge, Modal, Form, Alert } from 'react-bootstrap';
 import AdminLayout from '../components/templates/AdminLayout';
 import { FormFieldGroup } from '../components/molecules/FormFieldGroup';
-import { obtenerUsuarios, registrarUsuario } from '../services/userService';
+import { REGIONES_Y_COMUNAS } from '../data/regiones';
+import api, { mensajeDeError } from '../services/api';
 import { validarNombre, validarCorreoDuoc, validarRun, validarClave } from '../utils/validaciones';
 
 const FORM_VACIO = {
     nombre: '',
+    apellido: '',
     correo: '',
     run: '',
     password: '',
-    rol: 'cliente'
+    rol: 'CLIENTE',
+    region: 'Región de Coquimbo',
+    tipoCliente: 'PARTICULAR'
 };
 
 export function AdminUsuariosPage() {
-    const [usuarios, setUsuarios] = useState(obtenerUsuarios);
+    const [usuarios, setUsuarios] = useState([]);
+    const [cargando, setCargando] = useState(true);
     const [showModal, setShowModal] = useState(false);
+    const [editandoId, setEditandoId] = useState(null);
     const [alerta, setAlerta] = useState('');
     const [errorModal, setErrorModal] = useState('');
     const [form, setForm] = useState(FORM_VACIO);
+
+    const cargarUsuarios = useCallback(async () => {
+        setCargando(true);
+        try {
+            const { data } = await api.get('/api/admin/usuarios');
+            setUsuarios(Array.isArray(data) ? data : []);
+        } catch (error) {
+            setAlerta(mensajeDeError(error));
+        } finally {
+            setCargando(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        cargarUsuarios();
+    }, [cargarUsuarios]);
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
 
-    const handleGuardar = (e) => {
+    const abrirCrear = () => {
+        setEditandoId(null);
+        setForm(FORM_VACIO);
+        setErrorModal('');
+        setShowModal(true);
+    };
+
+    const abrirEditar = (u) => {
+        setEditandoId(u.id);
+        setForm({
+            nombre: u.nombre || '',
+            apellido: u.apellido || '',
+            correo: u.correo || '',
+            run: u.run || '',
+            password: '',
+            rol: String(u.rol || 'CLIENTE').toUpperCase(),
+            region: u.region || 'Región de Coquimbo',
+            tipoCliente: u.tipoCliente || 'PARTICULAR'
+        });
+        setErrorModal('');
+        setShowModal(true);
+    };
+
+    const handleGuardar = async (e) => {
         e.preventDefault();
         setErrorModal('');
 
-        if (!form.nombre.trim() || !form.correo.trim() || !form.run.trim() || !form.password) {
-            setErrorModal('Por favor, completa todos los campos del usuario.');
+        if (!form.nombre.trim() || !form.apellido.trim() || !form.correo.trim()) {
+            setErrorModal('Por favor, completa nombre, apellido y correo.');
             return;
         }
-        if (!validarNombre(form.nombre)) {
-            setErrorModal('El nombre solo debe contener letras (mínimo 3 caracteres).');
+        if (!validarNombre(form.nombre) || !validarNombre(form.apellido)) {
+            setErrorModal('Nombre y apellido solo deben contener letras (mínimo 3 caracteres).');
             return;
         }
         if (!validarCorreoDuoc(form.correo)) {
             setErrorModal('Solo se permiten correos @duoc.cl, @profesor.duoc.cl o @gmail.com.');
             return;
         }
-        if (!validarRun(form.run)) {
-            setErrorModal('RUN inválido. Debe tener entre 8 y 9 caracteres sin puntos ni guión (ej: 19011022K).');
-            return;
-        }
-        const errorClave = validarClave(form.password);
-        if (errorClave) {
-            setErrorModal(errorClave);
-            return;
-        }
 
-        const res = registrarUsuario({ ...form, run: form.run.trim().toUpperCase() });
-        if (res.exito) {
-            setUsuarios(obtenerUsuarios());
+        try {
+            if (editandoId) {
+                await api.put(`/api/admin/usuarios/${editandoId}`, {
+                    nombre: form.nombre.trim(),
+                    apellido: form.apellido.trim(),
+                    correo: form.correo.trim().toLowerCase(),
+                    rol: String(form.rol).toUpperCase(),
+                    region: form.region,
+                    tipoCliente: form.tipoCliente
+                });
+                setAlerta('Usuario actualizado con éxito.');
+            } else {
+                if (!form.run.trim() || !form.password) {
+                    setErrorModal('RUN y contraseña son obligatorio al crear un usuario.');
+                    return;
+                }
+                if (!validarRun(form.run)) {
+                    setErrorModal('RUN inválido. Debe tener entre 8 y 9 caracteres sin puntos ni guión.');
+                    return;
+                }
+                const errorClave = validarClave(form.password);
+                if (errorClave) {
+                    setErrorModal(errorClave);
+                    return;
+                }
+                await api.post('/api/auth/register', {
+                    run: form.run.trim().toUpperCase(),
+                    nombre: form.nombre.trim(),
+                    apellido: form.apellido.trim(),
+                    correo: form.correo.trim().toLowerCase(),
+                    password: form.password,
+                    region: form.region,
+                    tipoCliente: form.tipoCliente
+                });
+                setAlerta('Usuario creado con éxito.');
+            }
             setShowModal(false);
             setForm(FORM_VACIO);
-            setAlerta('Usuario creado con éxito.');
-        } else {
-            setErrorModal(res.mensaje || 'Error al guardar el usuario.');
+            setEditandoId(null);
+            await cargarUsuarios();
+        } catch (error) {
+            setErrorModal(mensajeDeError(error));
+        }
+    };
+
+    const handleEliminar = async (u) => {
+        if (!window.confirm(`¿Eliminar al usuario "${u.nombre} ${u.apellido || ''}"?`)) return;
+        try {
+            await api.delete(`/api/admin/usuarios/${u.id}`);
+            setAlerta('Usuario eliminado correctamente.');
+            await cargarUsuarios();
+        } catch (error) {
+            setAlerta(mensajeDeError(error));
         }
     };
 
@@ -70,7 +151,7 @@ export function AdminUsuariosPage() {
                     <h2 className="fw-bold text-dark mb-0">👥 Mantenedor de Usuarios</h2>
                     <p className="text-muted mb-0">Gestión de clientes, vendedores y administradores</p>
                 </div>
-                <Button variant="primary" className="fw-bold" onClick={() => { setErrorModal(''); setShowModal(true); }}>
+                <Button variant="primary" className="fw-bold" onClick={abrirCrear}>
                     + Nuevo Usuario
                 </Button>
             </div>
@@ -91,29 +172,56 @@ export function AdminUsuariosPage() {
                                 <th>Correo</th>
                                 <th>RUN</th>
                                 <th>Rol</th>
+                                <th className="text-end">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {usuarios.length === 0 ? (
+                            {cargando ? (
                                 <tr>
-                                    <td colSpan="5" className="text-center py-3 text-muted">
+                                    <td colSpan="6" className="text-center py-3 text-muted">
+                                        Cargando usuarios...
+                                    </td>
+                                </tr>
+                            ) : usuarios.length === 0 ? (
+                                <tr>
+                                    <td colSpan="6" className="text-center py-3 text-muted">
                                         No hay usuarios registrados en el sistema.
                                     </td>
                                 </tr>
                             ) : (
-                                usuarios.map((u) => (
-                                    <tr key={u.id}>
-                                        <td><strong>#{u.id}</strong></td>
-                                        <td>{u.nombre || 'N/A'}</td>
-                                        <td>{u.correo}</td>
-                                        <td>{u.run || 'N/A'}</td>
-                                        <td>
-                                            <Badge bg={u.rol === 'admin' ? 'danger' : u.rol === 'vendedor' ? 'warning' : 'info'}>
-                                                {u.rol}
-                                            </Badge>
-                                        </td>
-                                    </tr>
-                                ))
+                                usuarios.map((u) => {
+                                    const rolUpper = String(u.rol || '').toUpperCase();
+                                    return (
+                                        <tr key={u.id}>
+                                            <td><strong>#{u.id}</strong></td>
+                                            <td>{`${u.nombre || ''} ${u.apellido || ''}`.trim() || 'N/A'}</td>
+                                            <td>{u.correo}</td>
+                                            <td>{u.run || 'N/A'}</td>
+                                            <td>
+                                                <Badge bg={rolUpper === 'ADMIN' ? 'danger' : rolUpper === 'VENDEDOR' ? 'warning' : 'info'}>
+                                                    {rolUpper}
+                                                </Badge>
+                                            </td>
+                                            <td className="text-end">
+                                                <Button
+                                                    variant="outline-primary"
+                                                    size="sm"
+                                                    className="me-2"
+                                                    onClick={() => abrirEditar(u)}
+                                                >
+                                                    Editar
+                                                </Button>
+                                                <Button
+                                                    variant="outline-danger"
+                                                    size="sm"
+                                                    onClick={() => handleEliminar(u)}
+                                                >
+                                                    Eliminar
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
                             )}
                         </tbody>
                     </Table>
@@ -122,7 +230,7 @@ export function AdminUsuariosPage() {
 
             <Modal show={showModal} onHide={() => setShowModal(false)} centered>
                 <Modal.Header closeButton>
-                    <Modal.Title className="fw-bold">Nuevo Usuario</Modal.Title>
+                    <Modal.Title className="fw-bold">{editandoId ? 'Editar Usuario' : 'Nuevo Usuario'}</Modal.Title>
                 </Modal.Header>
                 <Form onSubmit={handleGuardar} noValidate>
                     <Modal.Body>
@@ -130,9 +238,16 @@ export function AdminUsuariosPage() {
 
                         <FormFieldGroup
                             controlId="usuario-nombre"
-                            label="Nombre Completo"
+                            label="Nombre"
                             name="nombre"
                             value={form.nombre}
+                            onChange={handleChange}
+                        />
+                        <FormFieldGroup
+                            controlId="usuario-apellido"
+                            label="Apellido"
+                            name="apellido"
+                            value={form.apellido}
                             onChange={handleChange}
                         />
                         <FormFieldGroup
@@ -143,32 +258,46 @@ export function AdminUsuariosPage() {
                             value={form.correo}
                             onChange={handleChange}
                         />
-                        <FormFieldGroup
-                            controlId="usuario-run"
-                            label="RUN"
-                            name="run"
-                            maxLength={9}
-                            value={form.run}
-                            onChange={handleChange}
-                        />
-                        <FormFieldGroup
-                            controlId="usuario-password"
-                            label="Contraseña"
-                            type="password"
-                            name="password"
-                            maxLength={10}
-                            helpText="Entre 4 y 10 caracteres."
-                            value={form.password}
-                            onChange={handleChange}
-                        />
-                        <Form.Group className="mb-3" controlId="usuario-rol">
-                            <Form.Label className="fw-bold text-dark">Rol de Usuario</Form.Label>
-                            <Form.Select name="rol" value={form.rol} onChange={handleChange}>
-                                <option value="cliente">Cliente</option>
-                                <option value="vendedor">Vendedor</option>
-                                <option value="admin">Administrador</option>
+                        {!editandoId && (
+                            <>
+                                <FormFieldGroup
+                                    controlId="usuario-run"
+                                    label="RUN"
+                                    name="run"
+                                    maxLength={9}
+                                    value={form.run}
+                                    onChange={handleChange}
+                                />
+                                <FormFieldGroup
+                                    controlId="usuario-password"
+                                    label="Contraseña"
+                                    type="password"
+                                    name="password"
+                                    maxLength={10}
+                                    helpText="Entre 8 y 10 caracteres."
+                                    value={form.password}
+                                    onChange={handleChange}
+                                />
+                            </>
+                        )}
+                        <Form.Group className="mb-3" controlId="usuario-region">
+                            <Form.Label className="fw-bold text-dark">Región</Form.Label>
+                            <Form.Select name="region" value={form.region} onChange={handleChange}>
+                                {REGIONES_Y_COMUNAS.map((r) => (
+                                    <option key={r.region} value={r.region}>{r.region}</option>
+                                ))}
                             </Form.Select>
                         </Form.Group>
+                        {editandoId && (
+                            <Form.Group className="mb-3" controlId="usuario-rol">
+                                <Form.Label className="fw-bold text-dark">Rol de Usuario</Form.Label>
+                                <Form.Select name="rol" value={form.rol} onChange={handleChange}>
+                                    <option value="CLIENTE">Cliente</option>
+                                    <option value="VENDEDOR">Vendedor</option>
+                                    <option value="ADMIN">Administrador</option>
+                                </Form.Select>
+                            </Form.Group>
+                        )}
                     </Modal.Body>
                     <Modal.Footer>
                         <Button variant="secondary" onClick={() => setShowModal(false)}>

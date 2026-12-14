@@ -1,6 +1,6 @@
-// Contexto global de productos (src/context/ProductosContext.jsx)
+// Desarrollado por: Jonathan Ulloa (src/context/ProductosContext.jsx)
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
     obtenerProductos,
     crearProducto,
@@ -12,36 +12,55 @@ import {
 const ProductosContext = createContext();
 
 export function ProductosProvider({ children }) {
-    const [productos, setProductos] = useState(obtenerProductos);
+    const [productos, setProductos] = useState([]);
+    const [cargando, setCargando] = useState(true);
 
-    // Cada operación delega en el servicio (que guarda los datos)
-    // y, si salió bien, refresca el estado global.
-    const agregarProducto = (datos) => {
-        const resultado = crearProducto(datos);
-        if (resultado.exito) setProductos(obtenerProductos());
+    const recargar = useCallback(async () => {
+        setCargando(true);
+        try {
+            const lista = await obtenerProductos();
+            setProductos(Array.isArray(lista) ? lista : []);
+        } catch (error) {
+            console.error('Error al cargar productos:', error);
+            setProductos([]);
+        } finally {
+            setCargando(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        recargar();
+    }, [recargar]);
+
+    const agregarProducto = async (datos) => {
+        const resultado = await crearProducto(datos);
+        if (resultado.exito) await recargar();
         return resultado;
     };
 
-    const editarProducto = (id, cambios) => {
-        const resultado = actualizarProducto(id, cambios);
-        if (resultado.exito) setProductos(obtenerProductos());
+    const editarProducto = async (id, cambios) => {
+        const resultado = await actualizarProducto(id, cambios);
+        if (resultado.exito) await recargar();
         return resultado;
     };
 
-    const quitarProducto = (id) => {
-        const resultado = eliminarProducto(id);
-        if (resultado.exito) setProductos(obtenerProductos());
+    const quitarProducto = async (id) => {
+        const resultado = await eliminarProducto(id);
+        if (resultado.exito) await recargar();
         return resultado;
     };
 
-    const restaurarProductos = () => {
-        setProductos(restablecerProductos());
+    const restaurarProductos = async () => {
+        const lista = await restablecerProductos();
+        setProductos(Array.isArray(lista) ? lista : []);
     };
 
     return (
         <ProductosContext.Provider
             value={{
                 productos,
+                cargando,
+                recargar,
                 agregarProducto,
                 editarProducto,
                 quitarProducto,

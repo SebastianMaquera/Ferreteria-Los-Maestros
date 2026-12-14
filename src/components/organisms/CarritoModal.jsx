@@ -5,13 +5,15 @@ import { Modal, Table, Button, Alert } from 'react-bootstrap';
 import { useCarrito } from '../../context/CarritoContext';
 import { useAuth } from '../../context/AuthContext';
 import { useProductos } from '../../context/ProductosContext';
+import api, { mensajeDeError } from '../../services/api';
 
 export function CarritoModal(props) {
     const { carrito, eliminarDelCarrito, actualizarCantidad, vaciarCarrito } = useCarrito();
     const { usuario } = useAuth();
-    const { productos, editarProducto } = useProductos();
+    const { productos, recargar } = useProductos();
     const [mensaje, setMensaje] = useState(null);
-    const [compraExitosa, setCompraExitosa] = useState(false);
+    const [pedidoConfirmado, setPedidoConfirmado] = useState(null);
+    const [procesando, setProcesando] = useState(false);
 
     const listaItems = carrito;
 
@@ -21,7 +23,7 @@ export function CarritoModal(props) {
     );
 
     const handleCerrar = () => {
-        setCompraExitosa(false);
+        setPedidoConfirmado(null);
         setMensaje(null);
         props.handleClose();
     };
@@ -33,7 +35,7 @@ export function CarritoModal(props) {
         }
     };
 
-    const handleFinalizarCompra = () => {
+    const handleFinalizarCompra = async () => {
         if (listaItems.length === 0) {
             setMensaje({ tipo: 'warning', texto: 'El carrito está vacío. Agrega productos antes de comprar.' });
             setTimeout(() => setMensaje(null), 3000);
@@ -62,14 +64,27 @@ export function CarritoModal(props) {
             return;
         }
 
-        listaItems.forEach((item) => {
-            const prod = productos.find((p) => String(p.id) === String(item.id));
-            editarProducto(item.id, { stock: prod.stock - (item.cantidad || 1) });
-        });
-
-        vaciarCarrito();
+        setProcesando(true);
         setMensaje(null);
-        setCompraExitosa(true);
+        try {
+            const payload = {
+                items: listaItems.map((item) => ({
+                    codigoProducto: String(item.codigo || item.id),
+                    cantidad: Number(item.cantidad || 1)
+                }))
+            };
+            const { data } = await api.post('/api/pedidos', payload);
+            await recargar();
+            vaciarCarrito();
+            setPedidoConfirmado(data);
+        } catch (error) {
+            setMensaje({
+                tipo: 'danger',
+                texto: `❌ ${mensajeDeError(error)}`
+            });
+        } finally {
+            setProcesando(false);
+        }
     };
 
     return (
@@ -109,12 +124,14 @@ export function CarritoModal(props) {
                     </Alert>
                 )}
 
-                {compraExitosa ? (
+                {pedidoConfirmado ? (
                     <div className="text-center py-4">
                         <Alert variant="success" className="mb-4">
-                            <h5 className="fw-bold mb-2">🎉 ¡Compra procesada con éxito!</h5>
+                            <h5 className="fw-bold mb-2">
+                                🎉 ¡Compra procesada con éxito!{pedidoConfirmado.id ? ` (Orden #${pedidoConfirmado.id})` : ''}
+                            </h5>
                             <p className="mb-0">
-                                Se ha registrado tu orden de pedido. Gracias por comprar en Ferretería Los Maestros.
+                                Se ha registrado tu orden de pedido en el sistema. Gracias por comprar en Ferretería Los Maestros.
                             </p>
                         </Alert>
                         <Button variant="warning" className="fw-bold px-4 text-dark" onClick={handleCerrar}>
@@ -150,7 +167,7 @@ export function CarritoModal(props) {
                                                         size="sm"
                                                         className="px-2 py-0 fw-bold"
                                                         onClick={() => actualizarCantidad(item.id, cantidad - 1)}
-                                                        disabled={cantidad <= 1}
+                                                        disabled={cantidad <= 1 || procesando}
                                                     >
                                                         -
                                                     </Button>
@@ -160,7 +177,10 @@ export function CarritoModal(props) {
                                                         size="sm"
                                                         className="px-2 py-0 fw-bold"
                                                         onClick={() => actualizarCantidad(item.id, cantidad + 1)}
-                                                        disabled={cantidad >= (productos.find((p) => String(p.id) === String(item.id))?.stock ?? item.stock ?? Infinity)}
+                                                        disabled={
+                                                            procesando ||
+                                                            cantidad >= (productos.find((p) => String(p.id) === String(item.id))?.stock ?? item.stock ?? Infinity)
+                                                        }
                                                     >
                                                         +
                                                     </Button>
@@ -173,6 +193,7 @@ export function CarritoModal(props) {
                                                     variant="outline-danger"
                                                     size="sm"
                                                     onClick={() => eliminarDelCarrito(item.id)}
+                                                    disabled={procesando}
                                                 >
                                                     Eliminar
                                                 </Button>
@@ -188,15 +209,16 @@ export function CarritoModal(props) {
                                 Total: <span className="text-success">${total.toLocaleString('es-CL')}</span>
                             </h4>
                             <div className="d-flex gap-2">
-                                <Button variant="outline-secondary" onClick={handleCerrar}>
+                                <Button variant="outline-secondary" onClick={handleCerrar} disabled={procesando}>
                                     Seguir Comprando
                                 </Button>
                                 <Button
                                     variant="success"
                                     className="fw-bold px-4"
                                     onClick={handleFinalizarCompra}
+                                    disabled={procesando}
                                 >
-                                    Finalizar Compra
+                                    {procesando ? 'Procesando...' : 'Finalizar Compra'}
                                 </Button>
                             </div>
                         </div>
