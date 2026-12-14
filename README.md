@@ -52,7 +52,7 @@ documentos oficial ERS V.2
 https://docs.google.com/document/d/1_uHm3LJRTNMUy34ofkok5mum5eHaF2T0uRNIWdz2qEw/edit?usp=sharing
 ```
 ## API Backend (Swagger)
-- http://3.84.135.228:8080/swagger-ui/index.html
+- http://98.91.99.212:8080/swagger-ui/index.html
 
 # Bitácora de Trabajo del Equipo
 
