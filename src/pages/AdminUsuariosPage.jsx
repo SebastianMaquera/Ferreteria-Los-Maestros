@@ -5,6 +5,7 @@ import { Table, Button, Card, Badge, Modal, Form, Alert } from 'react-bootstrap'
 import AdminLayout from '../components/templates/AdminLayout';
 import { FormFieldGroup } from '../components/molecules/FormFieldGroup';
 import { REGIONES_Y_COMUNAS } from '../data/regiones';
+import { useAuth } from '../context/AuthContext';
 import api, { mensajeDeError } from '../services/api';
 import { validarNombre, validarCorreoDuoc, validarRun, validarClave } from '../utils/validaciones';
 
@@ -20,13 +21,16 @@ const FORM_VACIO = {
 };
 
 export function AdminUsuariosPage() {
+    const { usuario: usuarioActual } = useAuth();
     const [usuarios, setUsuarios] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [editandoId, setEditandoId] = useState(null);
-    const [alerta, setAlerta] = useState('');
+    const [alerta, setAlerta] = useState(null);
     const [errorModal, setErrorModal] = useState('');
     const [form, setForm] = useState(FORM_VACIO);
+    const [usuarioAEliminar, setUsuarioAEliminar] = useState(null);
+    const [eliminando, setEliminando] = useState(false);
 
     const cargarUsuarios = useCallback(async () => {
         setCargando(true);
@@ -34,7 +38,7 @@ export function AdminUsuariosPage() {
             const { data } = await api.get('/api/admin/usuarios');
             setUsuarios(Array.isArray(data) ? data : []);
         } catch (error) {
-            setAlerta(mensajeDeError(error));
+            setAlerta({ tipo: 'danger', texto: mensajeDeError(error) });
         } finally {
             setCargando(false);
         }
@@ -98,10 +102,10 @@ export function AdminUsuariosPage() {
                     region: form.region,
                     tipoCliente: form.tipoCliente
                 });
-                setAlerta('Usuario actualizado con éxito.');
+                setAlerta({ tipo: 'success', texto: 'Usuario actualizado con éxito.' });
             } else {
                 if (!form.run.trim() || !form.password) {
-                    setErrorModal('RUN y contraseña son obligatorio al crear un usuario.');
+                    setErrorModal('RUN y contraseña son obligatorios al crear un usuario.');
                     return;
                 }
                 if (!validarRun(form.run)) {
@@ -122,7 +126,7 @@ export function AdminUsuariosPage() {
                     region: form.region,
                     tipoCliente: form.tipoCliente
                 });
-                setAlerta('Usuario creado con éxito.');
+                setAlerta({ tipo: 'success', texto: 'Usuario creado con éxito.' });
             }
             setShowModal(false);
             setForm(FORM_VACIO);
@@ -133,14 +137,21 @@ export function AdminUsuariosPage() {
         }
     };
 
-    const handleEliminar = async (u) => {
-        if (!window.confirm(`¿Eliminar al usuario "${u.nombre} ${u.apellido || ''}"?`)) return;
+    const handleConfirmarEliminar = async () => {
+        if (!usuarioAEliminar) return;
+        setEliminando(true);
         try {
-            await api.delete(`/api/admin/usuarios/${u.id}`);
-            setAlerta('Usuario eliminado correctamente.');
+            await api.delete(`/api/admin/usuarios/${usuarioAEliminar.id}`);
+            setAlerta({
+                tipo: 'success',
+                texto: `Usuario "${usuarioAEliminar.nombre}" desactivado correctamente (borrado lógico en BD).`
+            });
             await cargarUsuarios();
         } catch (error) {
-            setAlerta(mensajeDeError(error));
+            setAlerta({ tipo: 'danger', texto: mensajeDeError(error) });
+        } finally {
+            setEliminando(false);
+            setUsuarioAEliminar(null);
         }
     };
 
@@ -157,8 +168,8 @@ export function AdminUsuariosPage() {
             </div>
 
             {alerta && (
-                <Alert variant="info" dismissible onClose={() => setAlerta('')}>
-                    {alerta}
+                <Alert variant={alerta.tipo} dismissible onClose={() => setAlerta(null)}>
+                    {alerta.texto}
                 </Alert>
             )}
 
@@ -172,27 +183,30 @@ export function AdminUsuariosPage() {
                                 <th>Correo</th>
                                 <th>RUN</th>
                                 <th>Rol</th>
+                                <th>Estado</th>
                                 <th className="text-end">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
                             {cargando ? (
                                 <tr>
-                                    <td colSpan="6" className="text-center py-3 text-muted">
+                                    <td colSpan="7" className="text-center py-3 text-muted">
                                         Cargando usuarios...
                                     </td>
                                 </tr>
                             ) : usuarios.length === 0 ? (
                                 <tr>
-                                    <td colSpan="6" className="text-center py-3 text-muted">
+                                    <td colSpan="7" className="text-center py-3 text-muted">
                                         No hay usuarios registrados en el sistema.
                                     </td>
                                 </tr>
                             ) : (
                                 usuarios.map((u) => {
                                     const rolUpper = String(u.rol || '').toUpperCase();
+                                    const estaActivo = u.activo !== false;
+                                    const esMismoUsuario = usuarioActual?.correo?.toLowerCase() === u.correo?.toLowerCase();
                                     return (
-                                        <tr key={u.id}>
+                                        <tr key={u.id} className={!estaActivo ? 'text-muted table-light' : ''}>
                                             <td><strong>#{u.id}</strong></td>
                                             <td>{`${u.nombre || ''} ${u.apellido || ''}`.trim() || 'N/A'}</td>
                                             <td>{u.correo}</td>
@@ -200,6 +214,11 @@ export function AdminUsuariosPage() {
                                             <td>
                                                 <Badge bg={rolUpper === 'ADMIN' ? 'danger' : rolUpper === 'VENDEDOR' ? 'warning' : 'info'}>
                                                     {rolUpper}
+                                                </Badge>
+                                            </td>
+                                            <td>
+                                                <Badge bg={estaActivo ? 'success' : 'secondary'}>
+                                                    {estaActivo ? 'Activo' : 'Inactivo'}
                                                 </Badge>
                                             </td>
                                             <td className="text-end">
@@ -214,9 +233,10 @@ export function AdminUsuariosPage() {
                                                 <Button
                                                     variant="outline-danger"
                                                     size="sm"
-                                                    onClick={() => handleEliminar(u)}
+                                                    disabled={!estaActivo || esMismoUsuario}
+                                                    onClick={() => setUsuarioAEliminar(u)}
                                                 >
-                                                    Eliminar
+                                                    {estaActivo ? 'Desactivar' : 'Inactivo'}
                                                 </Button>
                                             </td>
                                         </tr>
@@ -308,6 +328,24 @@ export function AdminUsuariosPage() {
                         </Button>
                     </Modal.Footer>
                 </Form>
+            </Modal>
+
+            <Modal show={usuarioAEliminar !== null} onHide={() => !eliminando && setUsuarioAEliminar(null)} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title className="fw-bold">Desactivar usuario</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    ¿Seguro que deseas desactivar al usuario <strong>{usuarioAEliminar?.nombre} {usuarioAEliminar?.apellido || ''}</strong>?
+                    Conservará su historial de pedidos en la base de datos pero no podrá iniciar sesión.
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setUsuarioAEliminar(null)} disabled={eliminando}>
+                        Cancelar
+                    </Button>
+                    <Button variant="danger" onClick={handleConfirmarEliminar} disabled={eliminando}>
+                        {eliminando ? 'Desactivando...' : 'Desactivar'}
+                    </Button>
+                </Modal.Footer>
             </Modal>
         </AdminLayout>
     );

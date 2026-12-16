@@ -159,7 +159,7 @@ export function AdminPedidosPage() {
                                                 {p.estado}
                                             </Badge>
                                         </td>
-                                        <td style={{ minWidth: '185px' }}>
+                                        <td>
                                             <Form.Select
                                                 size="sm"
                                                 value={p.estado}
