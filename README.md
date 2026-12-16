@@ -52,10 +52,12 @@ npx vitest run --coverage
 ```
 
 ## Material complementario y entregables EFT
-- **Documentación del proyecto (Carpeta Google Drive):** `<PEGAR_ENLACE_CARPETA_DRIVE_PUBLICA>`
-- **Video de presentación EFT (Enlace directo MP4):** `<PEGAR_ENLACE_DIRECTO_VIDEO_MP4_EN_DRIVE>`
+- **Documentación del proyecto (Carpeta Google Drive):** 
+https://drive.google.com/drive/folders/1XaGwKaUQraLO8E9ryJK_40Y7IYYEFXcd?usp=sharing
+- **Video de presentación EFT (Enlace directo MP4):** 
+https://drive.google.com/drive/folders/141KmcfB0sJ3c7uvcmk8FVoUT-FUSpOcn?usp=sharing
 - **Documentos oficiales anteriores (ERS Anexo 4 y Planilla Anexo 2):** https://docs.google.com/document/d/1gn2ftEl9BwI0thx5feYQeSx5lzhmrtxi4Wu2zjdwkgE/edit?tab=t.0
-- **Documento oficial ERS V.2:** https://docs.google.com/document/d/1_uHm3LJRTNMUy34ofkok5mum5eHaF2T0uRNIWdz2qEw/edit?usp=sharing
+- **Documento oficial ERS V.5:** https://docs.google.com/document/d/1uGNs1J1Zlzm2nwWm3vUxz1UXhbaM9Dn6aHWHhMNf-84/edit?usp=sharing
 
 ## API Backend (Swagger)
 - http://98.91.99.212:8080/swagger-ui/index.html
