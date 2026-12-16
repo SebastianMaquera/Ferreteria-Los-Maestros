@@ -58,6 +58,12 @@ export function AdminDashboardPage() {
                     <Button as={Link} to="/admin/productos" variant="primary">
                         📦 Gestionar Productos
                     </Button>
+                    <Button as={Link} to="/admin/pedidos" variant="warning" className="fw-semibold text-dark">
+                        🚚 Gestionar Pedidos
+                    </Button>
+                    <Button as={Link} to="/admin/reportes" variant="success">
+                        📈 Ver Reportes
+                    </Button>
                     {esAdmin && (
                         <Button as={Link} to="/admin/usuarios" variant="dark">
                             👥 Gestionar Usuarios

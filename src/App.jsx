@@ -19,6 +19,8 @@ import NoEncontradaPage from './pages/NoEncontradaPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminProductosPage from './pages/AdminProductosPage';
 import AdminUsuariosPage from './pages/AdminUsuariosPage';
+import AdminPedidosPage from './pages/AdminPedidosPage';
+import AdminReportesPage from './pages/AdminReportesPage';
 import { PerfilPage } from './pages/PerfilPage';
 
 export default function App() {
@@ -59,6 +61,22 @@ export default function App() {
                 }
               />
               <Route
+                path="/admin/pedidos"
+                element={
+                  <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
+                    <AdminPedidosPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/reportes"
+                element={
+                  <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
+                    <AdminReportesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/admin/usuarios"
                 element={
                   <ProtectedRoute rolesPermitidos={['ADMIN']}>
@@ -76,5 +94,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-
-

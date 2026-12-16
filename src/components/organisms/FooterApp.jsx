@@ -53,7 +53,7 @@ export function FooterApp(props) {
                         <p className="small text-secondary mb-3">
                             Soluciones integrales en materiales de construcción, herramientas, gasfitería y pinturas.
                         </p>
-                        <p className="small text-secondary mb-1">📍 Av. Francisco de Aguirre 123, La Serena, Chile</p>
+                        <p className="small text-secondary mb-1">📍 Av. Balmaceda 2450, La Serena, Chile</p>
                         <p className="small text-secondary mb-0">✉️ contacto@losmaestros.cl</p>
                     </Col>
 

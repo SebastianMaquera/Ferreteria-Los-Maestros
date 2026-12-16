@@ -33,6 +33,12 @@ export function AdminSidebar(props) {
                     <Nav.Link href="/admin/productos" onClick={(e) => ir(e, '/admin/productos')} className="text-white rounded px-2">
                         📦 Mantenedor Productos
                     </Nav.Link>
+                    <Nav.Link href="/admin/pedidos" onClick={(e) => ir(e, '/admin/pedidos')} className="text-white rounded px-2">
+                        🚚 Gestión de Pedidos
+                    </Nav.Link>
+                    <Nav.Link href="/admin/reportes" onClick={(e) => ir(e, '/admin/reportes')} className="text-white rounded px-2">
+                        📈 Reportes y Ventas
+                    </Nav.Link>
                     {esAdmin && (
                         <Nav.Link href="/admin/usuarios" onClick={(e) => ir(e, '/admin/usuarios')} className="text-white rounded px-2">
                             👥 Mantenedor Usuarios

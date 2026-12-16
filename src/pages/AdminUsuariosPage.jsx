@@ -84,7 +84,7 @@ export function AdminUsuariosPage() {
             return;
         }
         if (!validarCorreoDuoc(form.correo)) {
-            setErrorModal('Solo se permiten correos @duoc.cl, @profesor.duoc.cl o @gmail.com.');
+            setErrorModal('Ingresa un correo electrónico válido (ej: nombre@dominio.cl).');
             return;
         }
 

@@ -115,7 +115,7 @@ export function RegistroPage() {
             return;
         }
         if (!validarCorreoDuoc(formData.correo)) {
-            setError('Solo se permiten correos @duoc.cl, @profesor.duoc.cl o @gmail.com.');
+            setError('Ingresa un correo electrónico válido (ej: nombre@dominio.cl).');
             return;
         }
 
