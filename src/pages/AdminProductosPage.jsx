@@ -22,10 +22,13 @@ export function AdminProductosPage() {
 
     const [showModal, setShowModal] = useState(false);
     const [idEditando, setIdEditando] = useState(null);
+    const [productoBase, setProductoBase] = useState(null);
     const [form, setForm] = useState(FORM_VACIO);
     const [errorModal, setErrorModal] = useState('');
-    const [alerta, setAlerta] = useState('');
+    const [alerta, setAlerta] = useState(null);
     const [productoAEliminar, setProductoAEliminar] = useState(null);
+    const [guardando, setGuardando] = useState(false);
+    const [eliminando, setEliminando] = useState(false);
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -33,6 +36,7 @@ export function AdminProductosPage() {
 
     const abrirCrear = () => {
         setIdEditando(null);
+        setProductoBase(null);
         setForm(FORM_VACIO);
         setErrorModal('');
         setShowModal(true);
@@ -40,41 +44,101 @@ export function AdminProductosPage() {
 
     const abrirEditar = (producto) => {
         setIdEditando(producto.id);
+        setProductoBase(producto);
         setForm({
-            nombre: producto.nombre,
-            categoria: producto.categoria,
+            nombre: producto.nombre || '',
+            categoria: producto.categoria || 'Herramientas',
             marca: producto.marca || '',
-            precio: String(producto.precio),
-            stock: String(producto.stock)
+            precio: String(producto.precio ?? ''),
+            stock: String(producto.stock ?? '')
         });
         setErrorModal('');
         setShowModal(true);
     };
 
-    const handleGuardar = (e) => {
+    const handleGuardar = async (e) => {
         e.preventDefault();
         setErrorModal('');
 
-        const resultado = idEditando ? editarProducto(idEditando, form) : agregarProducto(form);
-
-        if (!resultado.exito) {
-            setErrorModal(resultado.mensaje);
+        if (!form.nombre.trim()) {
+            setErrorModal('El nombre del producto es obligatorio.');
+            return;
+        }
+        if (!form.precio || Number(form.precio) <= 0) {
+            setErrorModal('El precio debe ser mayor a $0.');
+            return;
+        }
+        if (form.stock === '' || Number(form.stock) < 0) {
+            setErrorModal('El stock no puede ser negativo.');
             return;
         }
 
-        setShowModal(false);
-        setAlerta(idEditando ? 'Producto actualizado con éxito.' : 'Producto creado con éxito.');
+        setGuardando(true);
+        try {
+            const payload = idEditando
+                ? {
+                      ...productoBase,
+                      ...form,
+                      precio: Number(form.precio),
+                      precioVenta: Number(form.precio),
+                      stock: Number(form.stock)
+                  }
+                : {
+                      ...form,
+                      precio: Number(form.precio),
+                      precioVenta: Number(form.precio),
+                      stock: Number(form.stock)
+                  };
+
+            const resultado = idEditando
+                ? await editarProducto(idEditando, payload)
+                : await agregarProducto(payload);
+
+            if (!resultado?.exito) {
+                setErrorModal(resultado?.mensaje || 'No se pudo guardar el producto.');
+                return;
+            }
+
+            setShowModal(false);
+            setAlerta({
+                tipo: 'success',
+                texto: idEditando
+                    ? 'Producto actualizado con éxito en la base de datos.'
+                    : 'Producto creado con éxito en la base de datos.'
+            });
+        } finally {
+            setGuardando(false);
+        }
     };
 
-    const handleConfirmarEliminar = () => {
-        quitarProducto(productoAEliminar.id);
-        setAlerta(`Producto "${productoAEliminar.nombre}" eliminado correctamente.`);
-        setProductoAEliminar(null);
+    const handleConfirmarEliminar = async () => {
+        if (!productoAEliminar) return;
+        setEliminando(true);
+        try {
+            const resultado = await quitarProducto(productoAEliminar.id);
+            if (!resultado?.exito) {
+                setAlerta({
+                    tipo: 'danger',
+                    texto: resultado?.mensaje || `No se pudo eliminar "${productoAEliminar.nombre}".`
+                });
+            } else {
+                setAlerta({
+                    tipo: 'success',
+                    texto: `Producto "${productoAEliminar.nombre}" eliminado correctamente.`
+                });
+            }
+        } finally {
+            setEliminando(false);
+            setProductoAEliminar(null);
+        }
     };
 
-    const handleRestaurar = () => {
-        restaurarProductos();
-        setAlerta('Catálogo restaurado a los datos originales.');
+    const handleRestaurar = async () => {
+        await restaurarProductos();
+        setAlerta({
+            tipo: 'info',
+            texto: 'Catálogo actualizado desde la base de datos.'
+        });
     };
 
     return (
@@ -86,7 +150,7 @@ export function AdminProductosPage() {
                 </div>
                 <div className="d-flex gap-2">
                     <Button variant="outline-secondary" onClick={handleRestaurar}>
-                        ↺ Restaurar catálogo
+                        ↻ Actualizar catálogo
                     </Button>
                     <Button variant="success" className="fw-bold" onClick={abrirCrear}>
                         + Nuevo Producto
@@ -95,8 +159,8 @@ export function AdminProductosPage() {
             </div>
 
             {alerta && (
-                <Alert variant="info" dismissible onClose={() => setAlerta('')}>
-                    {alerta}
+                <Alert variant={alerta.tipo} dismissible onClose={() => setAlerta(null)}>
+                    {alerta.texto}
                 </Alert>
             )}
 
@@ -159,7 +223,7 @@ export function AdminProductosPage() {
             </Card>
 
             {/* Modal para Crear / Editar Producto */}
-            <Modal show={showModal} onHide={() => setShowModal(false)} centered>
+            <Modal show={showModal} onHide={() => !guardando && setShowModal(false)} centered>
                 <Modal.Header closeButton>
                     <Modal.Title className="fw-bold">
                         {idEditando ? 'Editar Producto' : 'Nuevo Producto'}
@@ -209,31 +273,31 @@ export function AdminProductosPage() {
                         />
                     </Modal.Body>
                     <Modal.Footer>
-                        <Button variant="secondary" onClick={() => setShowModal(false)}>
+                        <Button variant="secondary" onClick={() => setShowModal(false)} disabled={guardando}>
                             Cancelar
                         </Button>
-                        <Button variant="success" type="submit">
-                            Guardar
+                        <Button variant="success" type="submit" disabled={guardando}>
+                            {guardando ? 'Guardando...' : 'Guardar'}
                         </Button>
                     </Modal.Footer>
                 </Form>
             </Modal>
 
             {/* Confirmación de eliminación mediante un modal propio */}
-            <Modal show={productoAEliminar !== null} onHide={() => setProductoAEliminar(null)} centered>
+            <Modal show={productoAEliminar !== null} onHide={() => !eliminando && setProductoAEliminar(null)} centered>
                 <Modal.Header closeButton>
                     <Modal.Title className="fw-bold">Eliminar producto</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     ¿Seguro que quieres eliminar <strong>{productoAEliminar?.nombre}</strong>?
-                    Esta acción no se puede deshacer (salvo restaurando el catálogo).
+                    Esta acción lo eliminará permanentemente si no tiene pedidos asociados.
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setProductoAEliminar(null)}>
+                    <Button variant="secondary" onClick={() => setProductoAEliminar(null)} disabled={eliminando}>
                         Cancelar
                     </Button>
-                    <Button variant="danger" onClick={handleConfirmarEliminar}>
-                        Eliminar
+                    <Button variant="danger" onClick={handleConfirmarEliminar} disabled={eliminando}>
+                        {eliminando ? 'Eliminando...' : 'Eliminar'}
                     </Button>
                 </Modal.Footer>
             </Modal>
