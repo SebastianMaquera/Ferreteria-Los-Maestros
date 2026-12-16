@@ -18,7 +18,7 @@ const FORM_VACIO = {
 };
 
 export function AdminProductosPage() {
-    const { productos, agregarProducto, editarProducto, quitarProducto, restaurarProductos } = useProductos();
+    const { productos, agregarProducto, editarProducto, quitarProducto } = useProductos();
 
     const [showModal, setShowModal] = useState(false);
     const [idEditando, setIdEditando] = useState(null);
@@ -133,14 +133,6 @@ export function AdminProductosPage() {
         }
     };
 
-    const handleRestaurar = async () => {
-        await restaurarProductos();
-        setAlerta({
-            tipo: 'info',
-            texto: 'Catálogo actualizado desde la base de datos.'
-        });
-    };
-
     return (
         <AdminLayout>
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
@@ -148,14 +140,9 @@ export function AdminProductosPage() {
                     <h2 className="fw-bold text-dark mb-0">📦 Mantenedor de Productos</h2>
                     <p className="text-muted mb-0">Administración de inventario y precios</p>
                 </div>
-                <div className="d-flex gap-2">
-                    <Button variant="outline-secondary" onClick={handleRestaurar}>
-                        ↻ Actualizar catálogo
-                    </Button>
-                    <Button variant="success" className="fw-bold" onClick={abrirCrear}>
-                        + Nuevo Producto
-                    </Button>
-                </div>
+                <Button variant="success" className="fw-bold" onClick={abrirCrear}>
+                    + Nuevo Producto
+                </Button>
             </div>
 
             {alerta && (
