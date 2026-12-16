@@ -144,7 +144,7 @@ export function AdminUsuariosPage() {
             await api.delete(`/api/admin/usuarios/${usuarioAEliminar.id}`);
             setAlerta({
                 tipo: 'success',
-                texto: `Usuario "${usuarioAEliminar.nombre}" desactivado correctamente (borrado lógico en BD).`
+                texto: `Usuario "${usuarioAEliminar.nombre}" eliminado correctamente.`
             });
             await cargarUsuarios();
         } catch (error) {
@@ -183,30 +183,28 @@ export function AdminUsuariosPage() {
                                 <th>Correo</th>
                                 <th>RUN</th>
                                 <th>Rol</th>
-                                <th>Estado</th>
                                 <th className="text-end">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
                             {cargando ? (
                                 <tr>
-                                    <td colSpan="7" className="text-center py-3 text-muted">
+                                    <td colSpan="6" className="text-center py-3 text-muted">
                                         Cargando usuarios...
                                     </td>
                                 </tr>
                             ) : usuarios.length === 0 ? (
                                 <tr>
-                                    <td colSpan="7" className="text-center py-3 text-muted">
+                                    <td colSpan="6" className="text-center py-3 text-muted">
                                         No hay usuarios registrados en el sistema.
                                     </td>
                                 </tr>
                             ) : (
                                 usuarios.map((u) => {
                                     const rolUpper = String(u.rol || '').toUpperCase();
-                                    const estaActivo = u.activo !== false;
                                     const esMismoUsuario = usuarioActual?.correo?.toLowerCase() === u.correo?.toLowerCase();
                                     return (
-                                        <tr key={u.id} className={!estaActivo ? 'text-muted table-light' : ''}>
+                                        <tr key={u.id}>
                                             <td><strong>#{u.id}</strong></td>
                                             <td>{`${u.nombre || ''} ${u.apellido || ''}`.trim() || 'N/A'}</td>
                                             <td>{u.correo}</td>
@@ -214,11 +212,6 @@ export function AdminUsuariosPage() {
                                             <td>
                                                 <Badge bg={rolUpper === 'ADMIN' ? 'danger' : rolUpper === 'VENDEDOR' ? 'warning' : 'info'}>
                                                     {rolUpper}
-                                                </Badge>
-                                            </td>
-                                            <td>
-                                                <Badge bg={estaActivo ? 'success' : 'secondary'}>
-                                                    {estaActivo ? 'Activo' : 'Inactivo'}
                                                 </Badge>
                                             </td>
                                             <td className="text-end">
@@ -233,10 +226,10 @@ export function AdminUsuariosPage() {
                                                 <Button
                                                     variant="outline-danger"
                                                     size="sm"
-                                                    disabled={!estaActivo || esMismoUsuario}
+                                                    disabled={esMismoUsuario}
                                                     onClick={() => setUsuarioAEliminar(u)}
                                                 >
-                                                    {estaActivo ? 'Desactivar' : 'Inactivo'}
+                                                    Eliminar
                                                 </Button>
                                             </td>
                                         </tr>
@@ -332,18 +325,18 @@ export function AdminUsuariosPage() {
 
             <Modal show={usuarioAEliminar !== null} onHide={() => !eliminando && setUsuarioAEliminar(null)} centered>
                 <Modal.Header closeButton>
-                    <Modal.Title className="fw-bold">Desactivar usuario</Modal.Title>
+                    <Modal.Title className="fw-bold">Eliminar usuario</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    ¿Seguro que deseas desactivar al usuario <strong>{usuarioAEliminar?.nombre} {usuarioAEliminar?.apellido || ''}</strong>?
-                    Conservará su historial de pedidos en la base de datos pero no podrá iniciar sesión.
+                    ¿Seguro que deseas eliminar al usuario <strong>{usuarioAEliminar?.nombre} {usuarioAEliminar?.apellido || ''}</strong>?
+                    Esta acción no se puede deshacer.
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={() => setUsuarioAEliminar(null)} disabled={eliminando}>
                         Cancelar
                     </Button>
                     <Button variant="danger" onClick={handleConfirmarEliminar} disabled={eliminando}>
-                        {eliminando ? 'Desactivando...' : 'Desactivar'}
+                        {eliminando ? 'Eliminando...' : 'Eliminar'}
                     </Button>
                 </Modal.Footer>
             </Modal>
